@@ -144,7 +144,7 @@
   }
 
  .formatted-paragraph {
-    font-family: '仿宋', 'FangSong', 'FZFS', serif;
+    font-family: '仿宋', 'FangSong', 'Times New Roman', serif;
     font-size: 16pt;
     line-height: 1.75;
     text-align: justify;
@@ -246,7 +246,7 @@
   }
 
   .history-formatted p {
-    font-family: '仿宋', 'FangSong', 'FZFS', serif;
+    font-family: '仿宋', 'FangSong', 'Times New Roman', serif;
     font-size: 16pt;
     line-height: 1.75;
     text-align: justify;
@@ -403,7 +403,7 @@
   }
 
   function copyRichText(plainText, tableHtml) {
-    var styleTag = '<style>p.formatted-paragraph{font-family:\u4eff\u5b8b,FangSong,FZFS,serif;font-size:16pt;line-height:1.75;text-align:justify;text-indent:32pt;word-break:break-all;line-break:strict;overflow-wrap:break-word;margin:0;padding:4px 0}</style>';
+    var styleTag = '<style>p.formatted-paragraph{font-family:\u4eff\u5b8b,FangSong,Times New Roman,serif;font-size:16pt;line-height:1.75;text-align:justify;text-indent:32pt;word-break:break-all;line-break:strict;overflow-wrap:break-word;margin:0;padding:4px 0}</style>';
     var styledHtml = styleTag + tableHtml;
     navigator.clipboard.write([
       new ClipboardItem({
