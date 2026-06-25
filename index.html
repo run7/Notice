@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文本格式化工具</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f5f6f8;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 24px;
+    color: #1a1a1a;
+  }
+
+  .container {
+    max-width: 1100px;
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #111;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 28px;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 4fr 6fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .columns { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    padding: 20px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .panel-header h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .panel-header .hint {
+    font-size: 12px;
+    color: #999;
+  }
+
+  textarea {
+    width: 100%;
+    height: 420px;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color .15s;
+    font-family: inherit;
+  }
+
+  textarea:focus {
+    border-color: #4a6cf7;
+    box-shadow: 0 0 0 2px rgba(74,108,247,.12);
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+    font-family: inherit;
+  }
+
+  .btn:active {
+    transform: scale(.97);
+  }
+
+  .btn-primary {
+    background: #4a6cf7;
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #3b5de7;
+  }
+
+  .btn-success {
+    background: #10b981;
+    color: #fff;
+  }
+
+  .btn-success:hover {
+    background: #059669;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: #555;
+    border: 1px solid #ccc;
+  }
+
+  .btn-outline:hover {
+    background: #f0f0f0;
+  }
+
+ .formatted-paragraph {
+    font-family: '仿宋', 'FangSong', 'FZFS', serif;
+    font-size: 16pt;
+    line-height: 1.75;
+    text-align: justify;
+    text-justify: inter-ideograph;
+    text-indent: 2em;
+    hanging-punctuation: first last;
+    word-break: break-all;
+    line-break: strict;
+    overflow-wrap: break-word;
+    margin: 0;
+    padding: 6px 0;
+    min-height: 1.75em;
+  }
+
+  .empty-state {
+    color: #bbb;
+    text-align: center;
+    padding: 60px 20px;
+    font-size: 14px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1a1a1a;
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity .3s, transform .3s;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+ .char-count {
+   font-size: 12px;
+   color: #aaa;
+   margin-top: 6px;
+ }
+
+  .history-section {
+    border-top: 1px solid #eee;
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+
+  .history-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .history-header h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    margin: 0;
+  }
+
+  .history-count {
+    font-size: 11px;
+    color: #bbb;
+  }
+
+  .history-empty {
+    color: #ccc;
+    font-size: 13px;
+    text-align: center;
+    padding: 16px 0;
+  }
+
+ .history-item {
+   display: flex;
+    flex-direction: column;
+   padding: 10px 12px;
+   border: 1px solid #eee;
+   border-radius: 6px;
+   margin-bottom: 8px;
+ }
+
+  .history-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .history-formatted {
+    flex: 1;
+    min-width: 0;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .history-formatted p {
+    font-family: '仿宋', 'FangSong', 'FZFS', serif;
+    font-size: 16pt;
+    line-height: 1.75;
+    text-align: justify;
+    text-justify: inter-ideograph;
+    text-indent: 2em;
+    word-break: break-all;
+    line-break: strict;
+    overflow-wrap: break-word;
+    margin: 0;
+    padding: 2px 0;
+  }
+
+  .history-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    gap: 8px;
+  }
+
+  .history-time {
+    font-size: 9px;
+    color: #d5d5d5;
+    white-space: nowrap;
+  }
+
+ .btn-sm {
+    padding: 5px 14px;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+
+  .btn-reedit {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+
+  .btn-reedit:hover {
+    background: #a7f3d0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>文本格式化工具</h1>
+  <p class="subtitle">粘贴任意格式的文本，一键转为标准公文格式</p>
+
+  <div class="columns">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>原始文本</h2>
+        <span class="hint">粘贴文本到下方</span>
+      </div>
+      <textarea id="inputText" placeholder="在此粘贴任意格式的文本…"></textarea>
+      <div class="char-count" id="inputCount">0 字符</div>
+     <div class="actions">
+       <button class="btn btn-primary" id="formatBtn">格式化</button>
+        <button class="btn btn-outline" id="pasteBtn">粘贴纯文本</button>
+       <button class="btn btn-outline" id="clearBtn">清空</button>
+     </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>标准格式输出</h2>
+        <button class="btn btn-success" id="copyBtn">📋 复制</button>
+      </div>
+      <div id="outputArea">
+        <div class="empty-state">点击「格式化」按钮生成标准格式文本</div>
+      </div>
+     <div class="char-count" id="outputCount">0 字符</div>
+
+      <div class="history-section" id="historySection">
+        <div class="history-header">
+          <h3>历史记录</h3>
+         <span class="history-count" id="historyCount"></span>
+          <button class="btn btn-outline btn-sm" id="clearHistoryBtn" style="margin-left:auto">清除记录</button>
+        </div>
+        <div id="historyList">
+          <div class="history-empty">暂无记录</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const inputEl = document.getElementById('inputText');
+  const formatBtn = document.getElementById('formatBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const outputArea = document.getElementById('outputArea');
+  const inputCount = document.getElementById('inputCount');
+  const outputCount = document.getElementById('outputCount');
+  const toast = document.getElementById('toast');
+
+  let toastTimer = null;
+
+  function showToast(msg) {
+    clearTimeout(toastTimer);
+    toast.textContent = msg;
+    toast.classList.add('show');
+   toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+ }
+
+  // ---------- 历史记录 ----------
+  function saveToHistory(plainText, tableHtml) {
+    let history = JSON.parse(localStorage.getItem('fmtHistory') || '[]');
+    const preview = plainText.substring(0, 60).replace(/\n/g, ' ') + (plainText.length > 60 ? '\u2026' : '');
+    const entry = {
+      id: Date.now(),
+      text: plainText,
+      html: tableHtml,
+      preview: preview,
+      createdAt: (function(){var d=new Date();return '\u521b\u5efa\u65f6\u95f4\uff1a'+d.getFullYear()+'\u5e74'+(d.getMonth()+1)+'\u6708'+d.getDate()+'\u65e5 '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);})()
+    };
+    history.unshift(entry);
+    if (history.length > 3) history = history.slice(0, 3);
+    localStorage.setItem('fmtHistory', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const history = JSON.parse(localStorage.getItem('fmtHistory') || '[]');
+    const list = document.getElementById('historyList');
+    const count = document.getElementById('historyCount');
+    if (!list) return;
+    count.textContent = history.length + ' \u6761';
+    if (history.length === 0) {
+      list.innerHTML = '<div class="history-empty">\u6682\u65e0\u8bb0\u5f55</div>';
+      return;
+    }
+    let html = '';
+    for (let i = 0; i < history.length; i++) {
+      const e = history[i];
+     html += '<div class="history-item">' +
+      '<div class="history-formatted">' + e.html + '</div>' +
+       '<div class="history-footer">' +
+        '<span class="history-time">' + escapeHtml(e.createdAt) + '</span>' +
+        '<button class="btn btn-reedit btn-sm" data-id="' + e.id + '" data-action="reedit">重新编辑</button>' +
+        '<button class="btn btn-success btn-sm" data-id="' + e.id + '">\u590d\u5236</button>' +
+      '</div></div>';
+    }
+    list.innerHTML = html;
+  }
+
+  function escapeAttr(s) {
+    return s.replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function copyRichText(plainText, tableHtml) {
+    var styleTag = '<style>p.formatted-paragraph{font-family:\u4eff\u5b8b,FangSong,FZFS,serif;font-size:16pt;line-height:1.75;text-align:justify;text-indent:32pt;word-break:break-all;line-break:strict;overflow-wrap:break-word;margin:0;padding:4px 0}</style>';
+    var styledHtml = styleTag + tableHtml;
+    navigator.clipboard.write([
+      new ClipboardItem({
+        'text/html': new Blob([styledHtml], { type: 'text/html' }),
+        'text/plain': new Blob([plainText], { type: 'text/plain' })
+      })
+    ]).then(function() {
+      showToast('\u2705 \u5df2\u590d\u5236');
+    }).catch(function() {
+      showToast('\u590d\u5236\u5931\u8d25');
+    });
+  }
+
+  function copyFromHistory(id) {
+    const history = JSON.parse(localStorage.getItem('fmtHistory') || '[]');
+    const entry = history.find(function(e) { return e.id === id; });
+    if (!entry) {
+      showToast('\u8bb0\u5f55\u4e0d\u5b58\u5728');
+      return;
+    }
+    copyRichText(entry.text, entry.html);
+  }
+
+  function reeditFromHistory(id) {
+    const history = JSON.parse(localStorage.getItem('fmtHistory') || '[]');
+    const entry = history.find(function(e) { return e.id === id; });
+    if (!entry) {
+      showToast('\u8bb0\u5f55\u4e0d\u5b58\u5728');
+      return;
+    }
+    inputEl.value = entry.text;
+    inputCount.textContent = entry.text.length + ' \u5b57\u7b26';
+    showToast('\u5df2\u8f7d\u5165\u6587\u672c\uff0c\u53ef\u91cd\u65b0\u7f16\u8f91');
+  }
+
+  // 行首禁止标点处理：在禁止行首出现的标点前插入零宽空格
+  // 这些标点不应出现在行首：，、。．,；：？！》」』】］））》》〞〟’”】〕〗〙〛»›"'！），。：；？、〝"＂''～
+  function fixLineStartPunctuation(text) {
+    const forbiddenStart = /([，、。．,；：？！》」』】］））》》〞〟’”】〕〗〙〛»›"'！），。：；？、〝"＂])/g;
+    return text.replace(forbiddenStart, '\u200B$1');
+  }
+
+  // 行尾禁止标点处理：在禁止行尾出现的标点后插入零宽空格
+  // 这些标点不应出现在行尾：《“『【〔〖（«‹
+  function fixLineEndPunctuation(text) {
+    const forbiddenEnd = /([《“『【〔〖（«‹])/g;
+    return text.replace(forbiddenEnd, '$1\u200B');
+  }
+
+  function fixWidowOrphan(text) {
+    text = fixLineStartPunctuation(text);
+    text = fixLineEndPunctuation(text);
+    return text;
+  }
+
+  // 半角标点转全角
+  function toFullWidthPunctuation(text) {
+    const map = {
+      ',': '，', '.': '。', '!': '！', '?': '？',
+      ':': '：', ';': '；', '"': '\u201c', "'": '\u2018',
+      '(': '（', ')': '）', '[': '\u3010', ']': '\u3011',
+      '{': '\uff5b', '}': '\uff5d', '<': '\u300a', '>': '\u300b',
+      '~': '～', '`': '\u2018', '\\': '\u3001',
+      '-': '\u2014', '_': '\u2015'
+    };
+    return text.split('').map(function(ch) {
+      return map[ch] || ch;
+    }).join('');
+  }
+
+  function normalizeParagraph(text) {
+    text = text.trim();
+    if (!text) return '';
+    // 去掉所有空格、制表符、全角空格等空白字符
+    text = text.replace(/[\s\u00A0\u3000]+/g, '');
+    // 半角标点转全角
+   text = toFullWidthPunctuation(text);
+    return text;
+  }
+
+  function formatText() {
+    const raw = inputEl.value;
+    if (!raw.trim()) {
+      outputArea.innerHTML = '<div class="empty-state">请在左侧输入文本后点击「格式化」</div>';
+      outputCount.textContent = '0 字符';
+      return;
+   }
+
+   // 删除换页符(\f)、垂直制表符(\v)、分节符、段落分隔符等控制字符
+   let cleaned = raw.replace(/[\f\u000B\u001C\u001D\u001E\u001F\u2029\u2028\u0085]/g, '');
+    // 删除HTML标签（超链接、图片、视频等嵌入式标记）
+    cleaned = cleaned.replace(/<[^>]*>/g, '');
+    // 删除对象替换字符（如粘贴嵌入的obj图标）
+    cleaned = cleaned.replace(/[\uFFFC\uFFFD\uFFFE\uFFFF]/g, '');
+    // 删除超链接URL
+    cleaned = cleaned.replace(/https?:\/\/[^\s"'<>，。；：！？）)\]》」』】〕〗〙〛»›」』】]+/g, '');
+    // 连续空行合并为段落间隔
+    cleaned = cleaned.replace(/\n{3,}/g, '\n\n');
+
+    let paragraphs = cleaned.split(/\n+/);
+    let html = '<div class="output-content">';
+    let totalChars = 0;
+    let paraCount = 0;
+
+    for (let p of paragraphs) {
+      const normalized = normalizeParagraph(p);
+      if (!normalized) continue;
+      totalChars += normalized.length;
+      paraCount++;
+      html += '<p class="formatted-paragraph">' + escapeHtml(normalized) + '</p>';
+    }
+
+    html += '</div>';
+
+    if (paraCount === 0) {
+      outputArea.innerHTML = '<div class="empty-state">未识别到有效文本内容</div>';
+      outputCount.textContent = '0 字符';
+      return;
+    }
+
+    outputArea.innerHTML = html;
+    outputCount.textContent = totalChars + ' 字符 · ' + paraCount + ' 段落';
+
+    // 保存到历史记录
+    const contentEl = outputArea.querySelector('.output-content');
+    if (contentEl) {
+      const pars = contentEl.querySelectorAll('p');
+      const lines = [];
+      for (let i = 0; i < pars.length; i++) {
+        lines.push(pars[i].textContent);
+      }
+      saveToHistory(lines.join('\n'), contentEl.innerHTML);
+    }
+  }
+
+  function escapeHtml(s) {
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(s));
+    return div.innerHTML;
+  }
+
+  function copyFormatted() {
+    var content = outputArea.querySelector('.output-content');
+    if (!content) {
+      showToast('请先点击「格式化」生成文本');
+      return;
+    }
+    var pars = content.querySelectorAll('p');
+    var plainLines = [];
+    for (var i = 0; i < pars.length; i++) {
+      plainLines.push(pars[i].textContent);
+    }
+    copyRichText(plainLines.join('\n'), content.innerHTML);
+  }
+
+ formatBtn.addEventListener('click', formatText);
+
+  pasteBtn.addEventListener('click', function() {
+    navigator.clipboard.readText().then(function(text) {
+      inputEl.value = text;
+      inputCount.textContent = text.length + ' 字符';
+      inputEl.focus();
+    }).catch(function() {
+      showToast('读取剪贴板失败，请手动粘贴');
+    });
+  });
+
+ clearBtn.addEventListener('click', function() {
+    inputEl.value = '';
+    inputCount.textContent = '0 字符';
+    outputArea.innerHTML = '<div class="empty-state">点击「格式化」按钮生成标准格式文本</div>';
+    outputCount.textContent = '0 字符';
+    inputEl.focus();
+  });
+
+  copyBtn.addEventListener('click', copyFormatted);
+
+  inputEl.addEventListener('input', function() {
+    inputCount.textContent = this.value.length + ' 字符';
+  });
+
+  inputEl.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      formatText();
+   }
+ });
+
+  // 历史记录复制按钮事件委托
+  document.getElementById('historyList').addEventListener('click', function(e) {
+    var btn = e.target.closest('button[data-id]');
+    if (!btn) return;
+    var id = parseInt(btn.getAttribute('data-id'));
+    if (btn.getAttribute('data-action') === 'reedit') {
+      reeditFromHistory(id);
+    } else {
+      copyFromHistory(id);
+    }
+  });
+
+   // 加载历史记录
+   renderHistory();
+  document.getElementById('clearHistoryBtn').addEventListener('click', function() {
+    localStorage.removeItem('fmtHistory');
+    renderHistory();
+    showToast('已清除');
+  });
+  
+  
+  })();
+</script>
+
+</body>
+</html>
