@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>閺傚洦婀伴弽鐓庣础閸栨牕浼愰崗?/title>
+<title>文本格式化工具</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -144,7 +144,7 @@
   }
 
  .formatted-paragraph {
-    font-family: '娴犲灝鐣?, 'FangSong', 'Times New Roman', serif;
+    font-family: '仿宋', 'FangSong', 'Times New Roman', serif;
     font-size: 16pt;
     line-height: 1.75;
     text-align: justify;
@@ -246,7 +246,7 @@
   }
 
   .history-formatted p {
-    font-family: '娴犲灝鐣?, 'FangSong', 'Times New Roman', serif;
+    font-family: '仿宋', 'FangSong', 'Times New Roman', serif;
     font-size: 16pt;
     line-height: 1.75;
     text-align: justify;
@@ -293,42 +293,42 @@
 <body>
 
 <div class="container">
-  <h1>閺傚洦婀伴弽鐓庣础閸栨牕浼愰崗?/h1>
-  <p class="subtitle">缁鍒涙禒缁樺壈閺嶇厧绱￠惃鍕瀮閺堫剨绱濇稉鈧柨顔挎祮娑撶儤鐖ｉ崙鍡楀彆閺傚洦鐗稿?/p>
+  <h1>文本格式化工具</h1>
+  <p class="subtitle">粘贴任意格式的文本，一键转为标准公文格式</p>
 
   <div class="columns">
     <div class="panel">
       <div class="panel-header">
-        <h2>閸樼喎顫愰弬鍥ㄦ拱</h2>
-        <span class="hint">缁鍒涢弬鍥ㄦ拱閸掗绗呴弬?/span>
+        <h2>原始文本</h2>
+        <span class="hint">粘贴文本到下方</span>
       </div>
-      <textarea id="inputText" placeholder="閸︺劍顒濈划妯垮垱娴犵粯鍓伴弽鐓庣础閻ㄥ嫭鏋冮張顑解偓?></textarea>
-      <div class="char-count" id="inputCount">0 鐎涙顑?/div>
+      <textarea id="inputText" placeholder="在此粘贴任意格式的文本…"></textarea>
+      <div class="char-count" id="inputCount">0 字符</div>
      <div class="actions">
-       <button class="btn btn-primary" id="formatBtn">閺嶇厧绱￠崠?/button>
-        <button class="btn btn-outline" id="pasteBtn">缁鍒涚痪顖涙瀮閺?/button>
-       <button class="btn btn-outline" id="clearBtn">濞撳懐鈹?/button>
+       <button class="btn btn-primary" id="formatBtn">格式化</button>
+        <button class="btn btn-outline" id="pasteBtn">粘贴纯文本</button>
+       <button class="btn btn-outline" id="clearBtn">清空</button>
      </div>
     </div>
 
     <div class="panel">
       <div class="panel-header">
-        <h2>閺嶅洤鍣弽鐓庣础鏉堟挸鍤?/h2>
-        <button class="btn btn-success" id="copyBtn">棣冩惖 婢跺秴鍩?/button>
+        <h2>标准格式输出</h2>
+        <button class="btn btn-success" id="copyBtn">📋 复制</button>
       </div>
       <div id="outputArea">
-        <div class="empty-state">閻愮懓鍤妴灞剧壐瀵繐瀵查妴宥嗗瘻闁筋喚鏁撻幋鎰垼閸戝棙鐗稿蹇旀瀮閺?/div>
+        <div class="empty-state">点击「格式化」按钮生成标准格式文本</div>
       </div>
-     <div class="char-count" id="outputCount">0 鐎涙顑?/div>
+     <div class="char-count" id="outputCount">0 字符</div>
 
       <div class="history-section" id="historySection">
         <div class="history-header">
-          <h3>閸樺棗褰剁拋鏉跨秿</h3>
+          <h3>历史记录</h3>
          <span class="history-count" id="historyCount"></span>
-          <button class="btn btn-outline btn-sm" id="clearHistoryBtn" style="margin-left:auto">濞撳懘娅庣拋鏉跨秿</button>
+          <button class="btn btn-outline btn-sm" id="clearHistoryBtn" style="margin-left:auto">清除记录</button>
         </div>
         <div id="historyList">
-          <div class="history-empty">閺嗗倹妫ょ拋鏉跨秿</div>
+          <div class="history-empty">暂无记录</div>
         </div>
       </div>
     </div>
@@ -357,7 +357,7 @@
    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
  }
 
-  // ---------- 閸樺棗褰剁拋鏉跨秿 ----------
+  // ---------- 历史记录 ----------
   function saveToHistory(plainText, tableHtml) {
     let history = JSON.parse(localStorage.getItem('fmtHistory') || '[]');
     const preview = plainText.substring(0, 60).replace(/\n/g, ' ') + (plainText.length > 60 ? '\u2026' : '');
@@ -391,7 +391,7 @@
       '<div class="history-formatted">' + e.html + '</div>' +
        '<div class="history-footer">' +
         '<span class="history-time">' + escapeHtml(e.createdAt) + '</span>' +
-        '<button class="btn btn-reedit btn-sm" data-id="' + e.id + '" data-action="reedit">闁插秵鏌婄紓鏍帆</button>' +
+        '<button class="btn btn-reedit btn-sm" data-id="' + e.id + '" data-action="reedit">重新编辑</button>' +
         '<button class="btn btn-success btn-sm" data-id="' + e.id + '">\u590d\u5236</button>' +
       '</div></div>';
     }
@@ -439,13 +439,17 @@
     showToast('\u5df2\u8f7d\u5165\u6587\u672c\uff0c\u53ef\u91cd\u65b0\u7f16\u8f91');
   }
 
-  // 鐞涘矂顩荤粋浣诡剾閺嶅洨鍋ｆ径鍕倞閿涙艾婀粋浣诡剾鐞涘矂顩婚崙铏瑰箛閻ㄥ嫭鐖ｉ悙鐟板閹绘帒鍙嗛梿璺侯啍缁岀儤鐗?  // 鏉╂瑤绨洪弽鍥╁仯娑撳秴绨查崙铏瑰箛閸︺劏顢戞＃鏍电窗閿涘被鈧降鈧偊绱?閿涙冻绱伴敍鐕傜磼閵嗗鈧秲鈧繈鈧埊鍐€閿涘绱氶妴瀣ㄢ偓瀣ㄢ偓鐐偓鐔测偓娆屸偓婵勨偓鎴欌偓鏇樷偓妞尖偓娆嶁偓娴＄儵鈧?'閿涗緤绱氶敍灞烩偓鍌︾窗閿涙冻绱甸妴浣碘偓?閿?'閿?  function fixLineStartPunctuation(text) {
-    const forbiddenStart = /([閿涘被鈧降鈧偊绱?閿涙冻绱伴敍鐕傜磼閵嗗鈧秲鈧繈鈧埊鍐€閿涘绱氶妴瀣ㄢ偓瀣ㄢ偓鐐偓鐔测偓娆屸偓婵勨偓鎴欌偓鏇樷偓妞尖偓娆嶁偓娴＄儵鈧?'閿涗緤绱氶敍灞烩偓鍌︾窗閿涙冻绱甸妴浣碘偓?閿涗繑)/g;
+  // 行首禁止标点处理：在禁止行首出现的标点前插入零宽空格
+  // 这些标点不应出现在行首：，、。．,；：？！》」』】］））》》〞〟’”】〕〗〙〛»›"'！），。：；？、〝"＂''～
+  function fixLineStartPunctuation(text) {
+    const forbiddenStart = /([，、。．,；：？！》」』】］））》》〞〟’”】〕〗〙〛»›"'！），。：；？、〝"＂])/g;
     return text.replace(forbiddenStart, '\u200B$1');
   }
 
-  // 鐞涘苯鐔粋浣诡剾閺嶅洨鍋ｆ径鍕倞閿涙艾婀粋浣诡剾鐞涘苯鐔崙铏瑰箛閻ㄥ嫭鐖ｉ悙鐟版倵閹绘帒鍙嗛梿璺侯啍缁岀儤鐗?  // 鏉╂瑤绨洪弽鍥╁仯娑撳秴绨查崙铏瑰箛閸︺劏顢戠亸鎾呯窗閵嗗ň鈧嚎鈧簺鈧劑鈧柣鈧牭绱欒姦閳?  function fixLineEndPunctuation(text) {
-    const forbiddenEnd = /([閵嗗ň鈧嚎鈧簺鈧劑鈧柣鈧牭绱欒姦閳ョ)/g;
+  // 行尾禁止标点处理：在禁止行尾出现的标点后插入零宽空格
+  // 这些标点不应出现在行尾：《“『【〔〖（«‹
+  function fixLineEndPunctuation(text) {
+    const forbiddenEnd = /([《“『【〔〖（«‹])/g;
     return text.replace(forbiddenEnd, '$1\u200B');
   }
 
@@ -455,8 +459,8 @@
     return text;
   }
 
-  // 閸楀﹨顫楅弽鍥╁仯鏉烆剙鍙忕憴?
-  // 鍏ㄨ鑻辨枃瀛楁瘝銆佹暟瀛楄浆鍗婅
+  // 半角标点转全角
+  // 全角英文字母、数字转半角
   function toHalfWidthAlphanumeric(text) {
     return text.replace(/[\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A]/g, function(ch) {
       return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
@@ -465,11 +469,11 @@
 
   function toFullWidthPunctuation(text) {
     const map = {
-      ',': '閿?, '.': '閵?, '!': '閿?, '?': '閿?,
-      ':': '閿?, ';': '閿?, '"': '\u201c', "'": '\u2018',
-      '(': '閿?, ')': '閿?, '[': '\u3010', ']': '\u3011',
+      ',': '，', '.': '。', '!': '！', '?': '？',
+      ':': '：', ';': '；', '"': '\u201c', "'": '\u2018',
+      '(': '（', ')': '）', '[': '\u3010', ']': '\u3011',
       '{': '\uff5b', '}': '\uff5d', '<': '\u300a', '>': '\u300b',
-      '~': '閿?, '`': '\u2018', '\\': '\u3001',
+      '~': '～', '`': '\u2018', '\\': '\u3001',
       '-': '\u2014', '_': '\u2015'
     };
     return text.split('').map(function(ch) {
@@ -480,26 +484,32 @@
   function normalizeParagraph(text) {
     text = text.trim();
     if (!text) return '';
-    // 閸樼粯甯€閹碘偓閺堝鈹栭弽绗衡偓浣稿煑鐞涖劎顑侀妴浣稿弿鐟欐帞鈹栭弽鑲╃搼缁岃櫣娅х€涙顑?    text = text.replace(/[\s\u00A0\u3000]+/g, '');
-    // 閸楀﹨顫楅弽鍥╁仯鏉烆剙鍙忕憴?    text = toHalfWidthAlphanumeric(text);
-    text = toFullWidthPunctuation(text);
-    return text;
+    // 去掉所有空格、制表符、全角空格等空白字符
+   text = text.replace(/[\s\u00A0\u3000]+/g, '');
+   // 半角标点转全角
+    text = toHalfWidthAlphanumeric(text);
+   text = toFullWidthPunctuation(text);
+   return text;
   }
 
   function formatText() {
     const raw = inputEl.value;
     if (!raw.trim()) {
-      outputArea.innerHTML = '<div class="empty-state">鐠囧嘲婀锔挎櫠鏉堟挸鍙嗛弬鍥ㄦ拱閸氬海鍋ｉ崙姹団偓灞剧壐瀵繐瀵查妴?/div>';
-      outputCount.textContent = '0 鐎涙顑?;
+      outputArea.innerHTML = '<div class="empty-state">请在左侧输入文本后点击「格式化」</div>';
+      outputCount.textContent = '0 字符';
       return;
    }
 
-   // 閸掔娀娅庨幑銏ゃ€夌粭?\f)閵嗕礁鐎惄鏉戝煑鐞涖劎顑?\v)閵嗕礁鍨庨懞鍌滎儊閵嗕焦顔岄拃钘夊瀻闂呮梻顑佺粵澶嬪付閸掕泛鐡х粭?   let cleaned = raw.replace(/[\f\u000B\u001C\u001D\u001E\u001F\u2029\u2028\u0085]/g, '');
-    // 閸掔娀娅嶩TML閺嶅洨顒烽敍鍫ｇТ闁剧偓甯撮妴浣告禈閻楀洢鈧浇顫嬫０鎴犵搼瀹撳苯鍙嗗蹇旂垼鐠佸府绱?    cleaned = cleaned.replace(/<[^>]*>/g, '');
-    // 閸掔娀娅庣€电钖勯弴鎸庡床鐎涙顑侀敍鍫濐洤缁鍒涘畵灞藉弳閻ㄥ埣bj閸ョ偓鐖ｉ敍?    cleaned = cleaned.replace(/[\uFFFC\uFFFD\uFFFE\uFFFF]/g, '');
-    // 閸掔娀娅庣搾鍛存懠閹侯櫅RL
-    cleaned = cleaned.replace(/https?:\/\/[^\s"'<>閿涘被鈧偊绱遍敍姘剧磼閿涚噦绱?\]閵嗗鈧秲鈧繈鈧垯鈧洏鈧ぜ鈧瑣鈧怠鐑┾偓鎭掆偓宥冣偓蹇嬧偓鎱?/g, '');
-    // 鏉╃偟鐢荤粚楦款攽閸氬牆鑻熸稉鐑橆唽閽€浠嬫？闂?    cleaned = cleaned.replace(/\n{3,}/g, '\n\n');
+   // 删除换页符(\f)、垂直制表符(\v)、分节符、段落分隔符等控制字符
+   let cleaned = raw.replace(/[\f\u000B\u001C\u001D\u001E\u001F\u2029\u2028\u0085]/g, '');
+    // 删除HTML标签（超链接、图片、视频等嵌入式标记）
+    cleaned = cleaned.replace(/<[^>]*>/g, '');
+    // 删除对象替换字符（如粘贴嵌入的obj图标）
+    cleaned = cleaned.replace(/[\uFFFC\uFFFD\uFFFE\uFFFF]/g, '');
+    // 删除超链接URL
+    cleaned = cleaned.replace(/https?:\/\/[^\s"'<>，。；：！？）)\]》」』】〕〗〙〛»›」』】]+/g, '');
+    // 连续空行合并为段落间隔
+    cleaned = cleaned.replace(/\n{3,}/g, '\n\n');
 
     let paragraphs = cleaned.split(/\n+/);
     let html = '<div class="output-content">';
@@ -517,15 +527,16 @@
     html += '</div>';
 
     if (paraCount === 0) {
-      outputArea.innerHTML = '<div class="empty-state">閺堫亣鐦戦崚顐㈠煂閺堝鏅ラ弬鍥ㄦ拱閸愬懎顔?/div>';
-      outputCount.textContent = '0 鐎涙顑?;
+      outputArea.innerHTML = '<div class="empty-state">未识别到有效文本内容</div>';
+      outputCount.textContent = '0 字符';
       return;
     }
 
     outputArea.innerHTML = html;
-    outputCount.textContent = totalChars + ' 鐎涙顑?璺?' + paraCount + ' 濞堜絻鎯?;
+    outputCount.textContent = totalChars + ' 字符 · ' + paraCount + ' 段落';
 
-    // 娣囨繂鐡ㄩ崚鏉垮坊閸欒尪顔囪ぐ?    const contentEl = outputArea.querySelector('.output-content');
+    // 保存到历史记录
+    const contentEl = outputArea.querySelector('.output-content');
     if (contentEl) {
       const pars = contentEl.querySelectorAll('p');
       const lines = [];
@@ -545,7 +556,7 @@
   function copyFormatted() {
     var content = outputArea.querySelector('.output-content');
     if (!content) {
-      showToast('鐠囧嘲鍘涢悙鐟板毊閵嗗本鐗稿蹇撳閵嗗秶鏁撻幋鎰瀮閺?);
+      showToast('请先点击「格式化」生成文本');
       return;
     }
     var pars = content.querySelectorAll('p');
@@ -561,25 +572,25 @@
   pasteBtn.addEventListener('click', function() {
     navigator.clipboard.readText().then(function(text) {
       inputEl.value = text;
-      inputCount.textContent = text.length + ' 鐎涙顑?;
+      inputCount.textContent = text.length + ' 字符';
       inputEl.focus();
     }).catch(function() {
-      showToast('鐠囪褰囬崜顏囧垱閺夊灝銇戠拹銉礉鐠囬攱澧滈崝銊х煒鐠?);
+      showToast('读取剪贴板失败，请手动粘贴');
     });
   });
 
  clearBtn.addEventListener('click', function() {
     inputEl.value = '';
-    inputCount.textContent = '0 鐎涙顑?;
-    outputArea.innerHTML = '<div class="empty-state">閻愮懓鍤妴灞剧壐瀵繐瀵查妴宥嗗瘻闁筋喚鏁撻幋鎰垼閸戝棙鐗稿蹇旀瀮閺?/div>';
-    outputCount.textContent = '0 鐎涙顑?;
+    inputCount.textContent = '0 字符';
+    outputArea.innerHTML = '<div class="empty-state">点击「格式化」按钮生成标准格式文本</div>';
+    outputCount.textContent = '0 字符';
     inputEl.focus();
   });
 
   copyBtn.addEventListener('click', copyFormatted);
 
   inputEl.addEventListener('input', function() {
-    inputCount.textContent = this.value.length + ' 鐎涙顑?;
+    inputCount.textContent = this.value.length + ' 字符';
   });
 
   inputEl.addEventListener('keydown', function(e) {
@@ -589,7 +600,8 @@
    }
  });
 
-  // 閸樺棗褰剁拋鏉跨秿婢跺秴鍩楅幐澶愭尦娴滃娆㈡慨鏃€澧?  document.getElementById('historyList').addEventListener('click', function(e) {
+  // 历史记录复制按钮事件委托
+  document.getElementById('historyList').addEventListener('click', function(e) {
     var btn = e.target.closest('button[data-id]');
     if (!btn) return;
     var id = parseInt(btn.getAttribute('data-id'));
@@ -600,11 +612,12 @@
     }
   });
 
-   // 閸旂姾娴囬崢鍡楀蕉鐠佹澘缍?   renderHistory();
+   // 加载历史记录
+   renderHistory();
   document.getElementById('clearHistoryBtn').addEventListener('click', function() {
     localStorage.removeItem('fmtHistory');
     renderHistory();
-    showToast('瀹稿弶绔婚梽?);
+    showToast('已清除');
   });
   
   
@@ -613,5 +626,3 @@
 
 </body>
 </html>
-
-
